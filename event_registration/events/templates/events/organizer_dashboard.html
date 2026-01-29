@@ -1,0 +1,166 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<!-- Dashboard Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5 fw-bold">
+        <i class="fas fa-chart-line text-primary me-3"></i>Organizer Dashboard
+    </h1>
+    <div class="dropdown">
+        <button class="btn btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="fas fa-cog me-2"></i>Actions
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="#"><i class="fas fa-plus me-2"></i>Create New Event</a></li>
+            <li><a class="dropdown-item" href="#"><i class="fas fa-download me-2"></i>Export Reports</a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+<div class="row mb-5">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="bg-primary rounded-circle p-3 me-3">
+                    <i class="fas fa-calendar text-white fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 text-primary">{{ events.count }}</h3>
+                    <p class="text-muted mb-0">Total Events</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="bg-success rounded-circle p-3 me-3">
+                    <i class="fas fa-users text-white fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 text-success">
+                        {% with total=0 %}
+                            {% for event in events %}
+                                {% with total=total|add:event.registered_count %}
+                                {% endwith %}
+                            {% endfor %}
+                            {{ total }}
+                        {% endwith %}
+                    </h3>
+                    <p class="text-muted mb-0">Total Participants</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="bg-warning rounded-circle p-3 me-3">
+                    <i class="fas fa-chart-bar text-white fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 text-warning">
+                        {% with popular=events|dictsortreversed:"registered_count"|first %}
+                            {{ popular.registered_count }}
+                        {% endwith %}
+                    </h3>
+                    <p class="text-muted mb-0">Most Popular</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex align-items-center">
+                <div class="bg-info rounded-circle p-3 me-3">
+                    <i class="fas fa-percentage text-white fa-lg"></i>
+                </div>
+                <div>
+                    <h3 class="mb-0 text-info">
+                        {% with total_capacity=0 total_registered=0 %}
+                            {% for event in events %}
+                                {% with total_capacity=total_capacity|add:event.max_participants %}
+                                {% with total_registered=total_registered|add:event.registered_count %}
+                                {% endwith %}{% endwith %}
+                            {% endfor %}
+                            {% widthratio total_registered total_capacity 100 %}%
+                        {% endwith %}
+                    </h3>
+                    <p class="text-muted mb-0">Avg. Capacity</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Events Table -->
+<div class="card event-card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>All Events
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Event</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Participants</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>
+                            <strong>{{ event.title }}</strong>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ event.category|title }}</span>
+                        </td>
+                        <td>{{ event.date|date:"M d, Y" }}</td>
+                        <td>{{ event.venue }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="me-2">{{ event.registered_count }}/{{ event.max_participants }}</span>
+                                <div class="progress flex-grow-1" style="height: 6px; width: 80px;">
+                                    <div class="progress-bar bg-{% if event.is_full %}danger{% else %}success{% endif %}" 
+                                         style="width: {% widthratio event.registered_count event.max_participants 100 %}%">
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if event.is_full %}danger{% else %}success{% endif %}">
+                                {% if event.is_full %}Full{% else %}Available{% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'event_participants' event.id %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-users me-1"></i>Participants
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-calendar-times fa-2x text-muted mb-3"></i>
+                            <p class="text-muted">No events created yet.</p>
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Create Your First Event
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

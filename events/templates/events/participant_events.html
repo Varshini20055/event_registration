@@ -1,0 +1,39 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<h1>Events registered by {{ participant.name }}</h1>
+<p>Email: {{ participant.email }}</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Venue</th>
+            <th>Registered On</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for registration in registrations %}
+        <tr>
+            <td>{{ registration.event.title }}</td>
+            <td>{{ registration.event.date }}</td>
+            <td>{{ registration.event.venue }}</td>
+            <td>{{ registration.registered_on }}</td>
+            <td>
+                {% if registration.can_cancel %}
+                    <a href="{% url 'cancel_registration' registration.id %}" class="btn btn-sm btn-warning">Cancel Registration</a>
+                {% else %}
+                    <span class="text-muted">Cancellation closed</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="5" class="text-center">No events registered.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

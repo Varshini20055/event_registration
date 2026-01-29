@@ -1,0 +1,42 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<h1>Participants for {{ event.title }}</h1>
+
+<div class="mb-3">
+    <form method="get" class="row g-3">
+        <div class="col-auto">
+            <input type="text" class="form-control" name="q" value="{{ search_query }}" placeholder="Search by name or email">
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+        </div>
+        <div class="col-auto">
+            <a href="?export=csv{% if search_query %}&q={{ search_query }}{% endif %}" class="btn btn-success">Export CSV</a>
+        </div>
+    </form>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Registered On</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for registration in participants %}
+        <tr>
+            <td>{{ registration.participant.name }}</td>
+            <td>{{ registration.participant.email }}</td>
+            <td>{{ registration.registered_on }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-center">No participants found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<h1>Cancel Registration</h1>
+<p>Are you sure you want to cancel your registration for "{{ registration.event.title }}"?</p>
+<p><strong>Event Date:</strong> {{ registration.event.date }}</p>
+
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Cancel Registration</button>
+    <a href="{% url 'participant_events' email=registration.participant.email %}" class="btn btn-secondary">No, Keep Registration</a>
+</form>
+{% endblock %}

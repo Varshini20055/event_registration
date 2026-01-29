@@ -1,0 +1,109 @@
+{% extends 'events/base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <!-- Event Header -->
+        <div class="card event-card mb-4">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-start">
+                    <span class="category-badge">{{ event.category|title }}</span>
+                    <span class="badge bg-{% if event.is_full %}danger{% else %}success{% endif %} fs-6">
+                        {% if event.is_full %}Event Full{% else %}{{ available_spots }} spots available{% endif %}
+                    </span>
+                </div>
+                <h1 class="display-6 text-white mt-3">{{ event.title }}</h1>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-primary rounded-circle p-3 me-3">
+                                <i class="fas fa-calendar text-white fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Date & Time</h6>
+                                <p class="mb-0 text-muted">{{ event.date|date:"F d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-success rounded-circle p-3 me-3">
+                                <i class="fas fa-map-marker-alt text-white fa-lg"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-0">Venue</h6>
+                                <p class="mb-0 text-muted">{{ event.venue }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registration Progress -->
+                <div class="mb-4">
+                    <h5>Registration Progress</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">{{ event.registered_count }} registered</span>
+                        <span class="text-muted">{{ event.max_participants }} capacity</span>
+                    </div>
+                    <div class="progress" style="height: 12px;">
+                        <div class="progress-bar bg-{% if event.is_full %}danger{% else %}success{% endif %}" 
+                             style="width: {% widthratio event.registered_count event.max_participants 100 %}%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <!-- Registration Form -->
+        <div class="card event-card sticky-top" style="top: 2rem;">
+            <div class="card-header bg-{% if event.is_full %}danger{% else %}primary{% endif %}">
+                <h5 class="card-title text-white mb-0">
+                    <i class="fas fa-ticket-alt me-2"></i>
+                    {% if event.is_full %}Event Full{% else %}Register Now{% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if event.is_full %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-times-circle fa-3x text-danger mb-3"></i>
+                        <h5 class="text-danger">Registration Closed</h5>
+                        <p class="text-muted">This event has reached maximum capacity.</p>
+                    </div>
+                {% else %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="id_name" class="form-label">
+                                <i class="fas fa-user me-2"></i>Full Name
+                            </label>
+                            <input type="text" class="form-control" id="id_name" name="name" 
+                                   placeholder="Enter your full name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email Address
+                            </label>
+                            <input type="email" class="form-control" id="id_email" name="email" 
+                                   placeholder="Enter your email" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-paper-plane me-2"></i>Register for Event
+                        </button>
+                    </form>
+                    
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Your information is secure and will not be shared
+                        </small>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
